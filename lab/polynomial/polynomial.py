@@ -73,7 +73,7 @@ class Polynomial:
         result = []
         for c in self.coefficients:
             result.append(-c)
-        return result
+        return Polynomial(result)
 
     def __sub__(self, other):
         if isinstance(other, (int, float)):
@@ -108,7 +108,7 @@ class Polynomial:
             for i in range(1, len(result)):
                 new_result.append(i * result[i])
             result = new_result
-            return Polynomial(result)
+        return Polynomial(result)
 
     def __mul__(self, other):
         if isinstance(other, (int, float)):
@@ -131,8 +131,11 @@ class Polynomial:
         return self * other
 
     def __iter__(self):
+        if getattr(self, "_is_iterator", False):
+            return self
         iterator = Polynomial(self)
         iterator._index = 0
+        iterator._is_iterator = True
         return iterator
 
     def __next__(self):
@@ -145,7 +148,3 @@ class Polynomial:
         self._index += 1
         return degree, coefficient
 
-p=Polynomial(1,2,3)
-print(p)
-print(p.der())
-print(p.der(2))
