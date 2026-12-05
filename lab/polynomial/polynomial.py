@@ -28,16 +28,154 @@ class Polynomial:
         while len(self.coefficients) > 1 and self.coefficients[-1] == 0:
             self.coefficients.pop()
 
-p1 = Polynomial(1, 2, 3)
-p2 = Polynomial([1, 2, 3])
-p3 = Polynomial({0: -3, 2: 1, 5: 4})
-p4 = Polynomial(p3)
-p5 = Polynomial(1, 2, 3, 0, 0)
-p6 = Polynomial(0, 0, 0)
+    def __repr__(self):
+        return f"Polynomial {self.coefficients}"
 
-print(p1.coefficients)
-print(p2.coefficients)
-print(p3.coefficients)
-print(p4.coefficients)
-print(p5.coefficients)
-print(p6.coefficients)
+    def __str__(self):
+        result = ""
+
+        for degree in range(len(self.coefficients) - 1, -1, -1):
+            coefficient = self.coefficients[degree]
+
+            if coefficient == 0:
+                continue
+
+            value = abs(coefficient)
+
+            if degree == 0:
+                term = str(value)
+            else:
+                term = "" if value == 1 else str(value)
+                term += "x"
+
+                if degree > 1:
+                    term += f"^{degree}"
+
+            if not result:
+                if coefficient < 0:
+                    result += "-"
+            else:
+                result += " - " if coefficient < 0 else " + "
+
+            result += term
+
+        return result or "0"
+
+    def __eq__(self, other):
+        if isinstance(other, (int, float)):
+            other = Polynomial(other)
+
+        if not isinstance(other, Polynomial):
+            return NotImplemented
+
+        return self.coefficients == other.coefficients
+
+    def __add__(self, other):
+        if isinstance(other, (int, float)):
+            other = Polynomial(other)
+
+        if not isinstance(other, Polynomial):
+            return NotImplemented
+
+        size = max(len(self.coefficients), len(other.coefficients))
+        result = [0] * size
+
+        for i in range(len(self.coefficients)):
+            result[i] += self.coefficients[i]
+
+        for i in range(len(other.coefficients)):
+            result[i] += other.coefficients[i]
+
+        return Polynomial(result)
+
+    def __radd__(self, other):
+        return self + other
+
+    def __neg__(self):
+        return Polynomial([-c for c in self.coefficients])
+
+    def __sub__(self, other):
+        if isinstance(other, (int, float)):
+            other = Polynomial(other)
+
+        if not isinstance(other, Polynomial):
+            return NotImplemented
+
+        return self + (-other)
+
+    def __rsub__(self, other):
+        return (-self) + other
+
+    def __call__(self, x):
+        result = 0
+
+        for degree, coefficient in enumerate(self.coefficients):
+            result += coefficient * x ** degree
+
+        return result
+
+    def degree(self):
+        return len(self.coefficients) - 1
+
+    def der(self, d=1):
+        if not isinstance(d, int):
+            raise TypeError("Derivative order must be an integer")
+
+        if d < 0:
+            raise ValueError("Derivative order must be non-negative")
+
+        result = self.coefficients.copy()
+
+        for _ in range(d):
+            if len(result) <= 1:
+                return Polynomial(0)
+
+            result = [
+                i * result[i]
+                for i in range(1, len(result))
+            ]
+
+        return Polynomial(result)
+
+    def __mul__(self, other):
+        if isinstance(other, (int, float)):
+            return Polynomial([
+                c * other for c in self.coefficients
+            ])
+
+        if not isinstance(other, Polynomial):
+            return NotImplemented
+
+        size = len(self.coefficients) + len(other.coefficients) - 1
+        result = [0] * size
+
+        for i in range(len(self.coefficients)):
+            for j in range(len(other.coefficients)):
+                result[i + j] += (
+                    self.coefficients[i] * other.coefficients[j]
+                )
+
+        return Polynomial(result)
+
+    def __rmul__(self, other):
+        return self * other
+
+    def __iter__(self):
+        iterator = Polynomial(self)
+        iterator._index = 0
+        return iterator
+
+    def __next__(self):
+        if not hasattr(self, "_index"):
+            self._index = 0
+
+        if self._index >= len(self.coefficients):
+            raise StopIteration
+
+        degree = self._index
+        coefficient = self.coefficients[degree]
+
+        self._index += 1
+
+        return degree, coefficient
+
