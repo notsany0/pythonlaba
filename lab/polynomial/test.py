@@ -2,7 +2,6 @@ from polynomial import Polynomial
 
 p = Polynomial(1, 2, 3)
 q = Polynomial(1, 1)
-
 print("p =", p)
 print("q =", q)
 
@@ -22,7 +21,6 @@ print("der(3):", p.der(3))
 print("p * q:", p * q)
 print("p * 2:", p * 2)
 print("2 * p:", 2 * p)
-
 print("Iteration:")
 for item in p:
     print(item)
